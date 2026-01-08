@@ -156,7 +156,29 @@ function initApp() {
         localStorage.setItem('workoutData', JSON.stringify({}));
     }
     
+    // Set to today's week and day automatically
+    setToToday();
+    
     renderApp();
+}
+
+// New function to calculate and set today's week and day
+function setToToday() {
+    const today = new Date();
+    const dayOfWeek = today.getDay(); // 0 = Sunday, 1 = Monday, etc.
+    
+    // Calculate which week we're in (from program start date)
+    const diffTime = today - programStart;
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const weekNumber = Math.floor(diffDays / 7) + 1;
+    
+    // Set current week (capped at 52)
+    currentWeek = Math.min(Math.max(weekNumber, 1), 52);
+    
+    // Set current day
+    currentDay = dayOfWeek;
+    
+    console.log(`Today is Week ${currentWeek}, Day ${currentDay} (${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dayOfWeek]})`);
 }
 
 function renderApp() {
