@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Icons</title>
+    <style>
+        body {
+            font-family: system-ui;
+            padding: 2rem;
+            background: #1a1a2e;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            margin-bottom: 2rem;
+        }
+        .icon-preview {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        canvas {
+            border: 2px solid #e94560;
+            border-radius: 1rem;
+        }
+        button {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            margin-right: 1rem;
+        }
+        button:hover {
+            background: #d63850;
+        }
+        .info {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #16213e;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Generate PWA Icons</h1>
+
+        <div class="icon-preview">
+            <div>
+                <h3>192x192</h3>
+                <canvas id="canvas192" width="192" height="192"></canvas>
+                <br><br>
+                <button onclick="downloadIcon(192)">Download 192x192</button>
+            </div>
+            <div>
+                <h3>512x512</h3>
+                <canvas id="canvas512" width="512" height="512"></canvas>
+                <br><br>
+                <button onclick="downloadIcon(512)">Download 512x512</button>
+            </div>
+        </div>
+
+        <div class="info">
+            <h3>Instructions:</h3>
+            <ol>
+                <li>Click the download buttons above to save both icon files</li>
+                <li>Save them as <code>icon-192.png</code> and <code>icon-512.png</code></li>
+                <li>Place them in the same folder as your index.html</li>
+                <li>Your PWA will be ready to install!</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function drawIcon(canvas) {
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const center = size / 2;
+
+            // Background with rounded corners
+            ctx.fillStyle = '#1a1a2e';
+            ctx.beginPath();
+            const radius = size * 0.225;
+            ctx.roundRect(0, 0, size, size, radius);
+            ctx.fill();
+
+            // Scale factor
+            const scale = size / 512;
+
+            // Left weight
+            ctx.fillStyle = '#e94560';
+            ctx.beginPath();
+            ctx.roundRect((center - 180) * scale, (center - 50) * scale, 60 * scale, 100 * scale, 10 * scale);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.roundRect((center - 195) * scale, (center - 35) * scale, 15 * scale, 70 * scale, 5 * scale);
+            ctx.fill();
+
+            // Bar
+            ctx.fillStyle = '#eaeaea';
+            ctx.beginPath();
+            ctx.roundRect((center - 120) * scale, (center - 15) * scale, 240 * scale, 30 * scale, 15 * scale);
+            ctx.fill();
+
+            // Right weight
+            ctx.fillStyle = '#e94560';
+            ctx.beginPath();
+            ctx.roundRect((center + 120) * scale, (center - 50) * scale, 60 * scale, 100 * scale, 10 * scale);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.roundRect((center + 180) * scale, (center - 35) * scale, 15 * scale, 70 * scale, 5 * scale);
+            ctx.fill();
+
+            // Grip lines
+            ctx.strokeStyle = '#0f3460';
+            ctx.lineWidth = 3 * scale;
+            const gripPositions = [-60, -30, 0, 30, 60];
+            gripPositions.forEach(pos => {
+                ctx.beginPath();
+                ctx.moveTo((center + pos) * scale, (center - 15) * scale);
+                ctx.lineTo((center + pos) * scale, (center + 15) * scale);
+                ctx.stroke();
+            });
+        }
+
+        function downloadIcon(size) {
+            const canvas = document.getElementById(`canvas${size}`);
+            const link = document.createElement('a');
+            link.download = `icon-${size}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Draw icons on load
+        window.onload = () => {
+            drawIcon(document.getElementById('canvas192'));
+            drawIcon(document.getElementById('canvas512'));
+        };
+    </script>
+</body>
+</html>

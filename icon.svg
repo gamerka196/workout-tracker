@@ -1,0 +1,25 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="512" height="512" rx="115" fill="#1a1a2e"/>
+
+  <!-- Dumbbell -->
+  <g transform="translate(256, 256)">
+    <!-- Left weight -->
+    <rect x="-180" y="-50" width="60" height="100" rx="10" fill="#e94560"/>
+    <rect x="-195" y="-35" width="15" height="70" rx="5" fill="#e94560"/>
+
+    <!-- Bar -->
+    <rect x="-120" y="-15" width="240" height="30" rx="15" fill="#eaeaea"/>
+
+    <!-- Right weight -->
+    <rect x="120" y="-50" width="60" height="100" rx="10" fill="#e94560"/>
+    <rect x="180" y="-35" width="15" height="70" rx="5" fill="#e94560"/>
+
+    <!-- Grip lines -->
+    <line x1="-60" y1="-15" x2="-60" y2="15" stroke="#0f3460" stroke-width="3"/>
+    <line x1="-30" y1="-15" x2="-30" y2="15" stroke="#0f3460" stroke-width="3"/>
+    <line x1="0" y1="-15" x2="0" y2="15" stroke="#0f3460" stroke-width="3"/>
+    <line x1="30" y1="-15" x2="30" y2="15" stroke="#0f3460" stroke-width="3"/>
+    <line x1="60" y1="-15" x2="60" y2="15" stroke="#0f3460" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,341 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* ========== AUTH STYLES ========== */
+#auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.auth-screen {
+    background: #1e293b;
+    border-radius: 20px;
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.auth-screen h1 {
+    color: #ff4757;
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 2rem;
+}
+
+.auth-screen h2 {
+    color: #fff;
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 1.5rem;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.auth-form label {
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.auth-form input {
+    padding: 12px 16px;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #fff;
+    font-size: 1rem;
+    transition: all 0.3s;
+}
+
+.auth-form input:focus {
+    outline: none;
+    border-color: #ff4757;
+    background: #1e293b;
+}
+
+.auth-form input::placeholder {
+    color: #64748b;
+}
+
+.btn-login {
+    padding: 14px;
+    background: #ff4757;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 10px;
+}
+
+.btn-login:hover {
+    background: #ff6b81;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+}
+
+.auth-form p {
+    text-align: center;
+    color: #cbd5e1;
+    margin-top: 10px;
+}
+
+.auth-form a {
+    color: #ff4757;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-form a:hover {
+    text-decoration: underline;
+}
+
+/* ========== APP STYLES ========== */
+#app-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px 30px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+    color: #2d3748;
+    font-size: 1.8rem;
+}
+
+.btn-logout {
+    padding: 10px 20px;
+    background: #ff4757;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-logout:hover {
+    background: #ff6b81;
+    transform: translateY(-2px);
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.week-selector {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f7fafc;
+    border-radius: 12px;
+}
+
+.week-selector button {
+    padding: 10px 20px;
+    background: #4299e1;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.week-selector button:hover {
+    background: #3182ce;
+    transform: translateY(-2px);
+}
+
+.week-display {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #2d3748;
+}
+
+.mode-toggle {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.mode-toggle button {
+    flex: 1;
+    padding: 12px;
+    background: #e2e8f0;
+    color: #2d3748;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.mode-toggle button.active {
+    background: #667eea;
+    color: white;
+}
+
+.mode-toggle button:hover {
+    transform: translateY(-2px);
+}
+
+.day-selector {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.day-btn {
+    padding: 12px 5px;
+    background: #f7fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.day-btn small {
+    display: block;
+    font-size: 0.7rem;
+    color: #718096;
+    margin-top: 4px;
+}
+
+.day-btn.active {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+.day-btn.active small {
+    color: #e2e8f0;
+}
+
+.day-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.exercise-list, .progress-list {
+    display: grid;
+    gap: 15px;
+}
+
+.exercise-card, .progress-card {
+    padding: 20px;
+    background: #f7fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.exercise-card:hover, .progress-card:hover {
+    border-color: #667eea;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+}
+
+.exercise-card.completed {
+    background: #d4edda;
+    border-color: #48bb78;
+}
+
+.exercise-name {
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 8px;
+}
+
+.exercise-data {
+    color: #718096;
+    font-size: 0.9rem;
+}
+
+.completed .exercise-data {
+    color: #38a169;
+}
+
+.peak-stats {
+    background: #e6fffa;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 10px;
+    color: #2d3748;
+}
+
+.peak-stats strong {
+    color: #38b2ac;
+}
+
+.history-count {
+    margin-top: 8px;
+    color: #718096;
+    font-size: 0.85rem;
+}
+
+.no-data {
+    color: #a0aec0;
+    font-style: italic;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+    
+    .container, header {
+        padding: 20px;
+    }
+    
+    header h1 {
+        font-size: 1.3rem;
+    }
+    
+    .day-selector {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .week-selector {
+        flex-direction: column;
+        gap: 10px;
+    }
+}

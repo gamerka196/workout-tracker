@@ -1,0 +1,75 @@
+{
+  "0": {
+    "name": "OFF",
+    "exercises": [
+      "Leg Raises/ Hanging Leg Raises",
+      "Bodyweight Crunches/ Decline Crunches",
+      "Oblique Twists"
+    ]
+  },
+  "1": {
+    "name": "Chest/Triceps",
+    "exercises": [
+      "Dips / Dip Machine if available",
+      "Pec Deck/ Incline DB if not Available",
+      "Flat Bench Variation",
+      "Decline Alt w/ DB Pullover",
+      "Overhead Tricep Press Alt w/ Push downs",
+      "Lat Pull Downs"
+    ]
+  },
+  "2": {
+    "name": "Back/Biceps",
+    "exercises": [
+      "Lat Pull Downs",
+      "T Bar Row Alt w/ BB Row",
+      "Single Arm Row",
+      "Rack Pulls",
+      "DB Curls Alt w/ BB Curls",
+      "Hammer Curls"
+    ]
+  },
+  "3": {
+    "name": "OFF",
+    "exercises": [
+      "Leg Raises/ Hanging Leg Raises",
+      "Bodyweight Crunches/ Decline Crunches",
+      "Oblique Twists",
+      "Leg Extension Alt w/ Hamstring Curls"
+    ]
+  },
+  "4": {
+    "name": "Legs",
+    "exercises": [
+      "Leg Extension Alt w/ Hamstring Curls",
+      "Leg Press Narrow Atl w/ Wide",
+      "Squat Variation Alt w/Stiff Leg Deadlift",
+      "Walking Lunges (reps is for each leg)",
+      "Calf Raises Variation",
+      "Cable Face Pulls"
+    ]
+  },
+  "5": {
+    "name": "Shoulders",
+    "exercises": [
+      "Cable Face Pulls",
+      "Reverse Pec Deck",
+      "Side Laterals",
+      "Front Raise",
+      "Shoulder Press Variation",
+      "Shrugs",
+      "Dips / Dip Machine if available"
+    ]
+  },
+  "6": {
+    "name": "Arms/Abs",
+    "exercises": [
+      "Dips / Dip Machine if available",
+      "Close Grip Bench Variation",
+      "Overhead Tricep Press Alt w/ Push downs",
+      "DB Curls Alt w/ BB Curls",
+      "Hammer Curls",
+      "Leg Raises/ Hanging Leg Raises"
+    ]
+  }
+}
