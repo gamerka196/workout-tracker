@@ -165,20 +165,27 @@ function initApp() {
 // New function to calculate and set today's week and day
 function setToToday() {
     const today = new Date();
-    const dayOfWeek = today.getDay(); // 0 = Sunday, 1 = Monday, etc.
     
-    // Calculate which week we're in (from program start date)
+    // Calculate days since program start
     const diffTime = today - programStart;
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    
+    // Calculate which week we're in (from program start date)
     const weekNumber = Math.floor(diffDays / 7) + 1;
     
     // Set current week (capped at 52)
     currentWeek = Math.min(Math.max(weekNumber, 1), 52);
     
-    // Set current day
-    currentDay = dayOfWeek;
+    // Jan 1, 2026 was a Thursday (workout schedule day 4)
+    // Calculate what day it is in the workout schedule
+    const programStartDayOfWeek = 4; // Thursday in workout schedule (0=Sun, 4=Thu)
+    const currentDayOfWeek = (programStartDayOfWeek + diffDays) % 7;
     
-    console.log(`Today is Week ${currentWeek}, Day ${currentDay} (${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dayOfWeek]})`);
+    // Set current day
+    currentDay = currentDayOfWeek;
+    
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    console.log(`Today is Week ${currentWeek}, Day ${currentDay} (${dayNames[currentDay]}) - ${diffDays} days since program start`);
 }
 
 function renderApp() {
