@@ -165,27 +165,41 @@ function initApp() {
 // New function to calculate and set today's week and day
 function setToToday() {
     const today = new Date();
+    today.setHours(0, 0, 0, 0); // Normalize to start of day
+    
+    // Program started Jan 1, 2026 (Thursday)
+    const programStartCopy = new Date(programStart);
+    programStartCopy.setHours(0, 0, 0, 0);
     
     // Calculate days since program start
-    const diffTime = today - programStart;
+    const diffTime = today - programStartCopy;
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
     
-    // Calculate which week we're in (from program start date)
-    const weekNumber = Math.floor(diffDays / 7) + 1;
+    // Jan 1, 2026 was Thursday (day 4 in JS: 0=Sun, 4=Thu)
+    // Week 1 = Jan 1-3 (Thu-Sat, partial week)
+    // Week 2+ start on Sundays
+    
+    // Days until first Sunday (Jan 4, 2026)
+    const daysUntilFirstSunday = (7 - 4) % 7; // 3 days (Thu->Fri->Sat = 3 days until Sun)
+    
+    let weekNumber;
+    if (diffDays < daysUntilFirstSunday) {
+        // Still in Week 1 (Jan 1-3)
+        weekNumber = 1;
+    } else {
+        // After first Sunday, calculate which week we're in
+        const daysAfterFirstSunday = diffDays - daysUntilFirstSunday;
+        weekNumber = 2 + Math.floor(daysAfterFirstSunday / 7);
+    }
     
     // Set current week (capped at 52)
     currentWeek = Math.min(Math.max(weekNumber, 1), 52);
     
-    // Jan 1, 2026 was a Thursday (workout schedule day 4)
-    // Calculate what day it is in the workout schedule
-    const programStartDayOfWeek = 4; // Thursday in workout schedule (0=Sun, 4=Thu)
-    const currentDayOfWeek = (programStartDayOfWeek + diffDays) % 7;
-    
-    // Set current day
-    currentDay = currentDayOfWeek;
+    // Get actual day of week (0=Sun, 1=Mon, ..., 6=Sat)
+    currentDay = today.getDay();
     
     const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-    console.log(`Today is Week ${currentWeek}, Day ${currentDay} (${dayNames[currentDay]}) - ${diffDays} days since program start`);
+    console.log(`Today is ${today.toDateString()}: Week ${currentWeek}, Day ${currentDay} (${dayNames[currentDay]}) - ${diffDays} days since program start`);
 }
 
 function renderApp() {
