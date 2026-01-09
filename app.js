@@ -263,7 +263,14 @@ function renderExerciseCard(exercise, date) {
     return `
         <div class="exercise-card ${hasData ? 'completed' : ''}" onclick="selectExercise('${exercise}', '${date}')">
             <div class="exercise-name">${exercise}</div>
-            ${hasData ? `<div class="exercise-data">✓ Logged</div>` : '<div class="exercise-data">Tap to log</div>'}
+            ${hasData ? 
+                `<div class="exercise-data">
+                    <strong>Weights:</strong> ${data.weights || 'N/A'}<br>
+                    <strong>Reps:</strong> ${data.reps || 'N/A'}
+                </div>` 
+                : 
+                '<div class="exercise-data">Tap to log</div>'
+            }
         </div>
     `;
 }
@@ -324,16 +331,146 @@ function setMode(mode) {
     renderApp();
 }
 
+// ========================================
+// VALIDATION FUNCTIONS
+// ========================================
+
+// Basic Validation (Phase 1)
+function validateWorkoutInput(weights, reps) {
+    const errors = [];
+    
+    // Check if empty
+    if (!weights || weights.trim() === '') {
+        errors.push("⚠️ Weights cannot be empty");
+    }
+    if (!reps || reps.trim() === '') {
+        errors.push("⚠️ Reps cannot be empty");
+    }
+    
+    if (errors.length > 0) {
+        return { valid: false, errors };
+    }
+    
+    // Parse values
+    const weightArr = weights.split(',').map(w => w.trim()).filter(w => w !== '');
+    const repsArr = reps.split(',').map(r => r.trim()).filter(r => r !== '');
+    
+    // Check if all are numbers
+    const invalidWeights = weightArr.filter(w => isNaN(w));
+    if (invalidWeights.length > 0) {
+        errors.push("⚠️ Weights must be numbers (e.g., 135,150,165)");
+    }
+    
+    const invalidReps = repsArr.filter(r => isNaN(r));
+    if (invalidReps.length > 0) {
+        errors.push("⚠️ Reps must be numbers (e.g., 12,10,8)");
+    }
+    
+    // Check if counts match
+    if (weightArr.length !== repsArr.length) {
+        errors.push(`⚠️ Number of weights (${weightArr.length}) must match number of reps (${repsArr.length})`);
+    }
+    
+    // Enhanced validation: Range checks
+    const weightValues = weightArr.map(Number);
+    if (weightValues.some(w => w < 0)) {
+        errors.push("⚠️ Weights cannot be negative");
+    }
+    if (weightValues.some(w => w > 1000)) {
+        errors.push("⚠️ Weights seem unrealistic (over 1000 lbs). Please check.");
+    }
+    
+    const repsValues = repsArr.map(Number);
+    if (repsValues.some(r => r < 0)) {
+        errors.push("⚠️ Reps cannot be negative");
+    }
+    if (repsValues.some(r => r > 100)) {
+        errors.push("⚠️ Reps seem unrealistic (over 100). Please check.");
+    }
+    
+    // Enhanced validation: Reasonable set count (adjusted for user's typical 12 sets)
+    if (weightArr.length > 15) {
+        errors.push("⚠️ More than 15 sets? Please verify your input.");
+    }
+    
+    if (errors.length > 0) {
+        return { valid: false, errors };
+    }
+    
+    return { 
+        valid: true, 
+        errors: [],
+        cleanedWeights: weightArr.join(','),
+        cleanedReps: repsArr.join(',')
+    };
+}
+
+// Format validation errors for display
+function formatValidationErrors(errors) {
+    return "❌ Please fix the following:\n\n" + errors.map((err, i) => `${i + 1}. ${err}`).join('\n');
+}
+
+// Helper: Check if workout already logged today
+function isWorkoutAlreadyLogged(exercise, date) {
+    const key = `${exercise}_${date}`;
+    const data = getWorkoutData(key);
+    return data && (data.weights || data.reps);
+}
+
+// ========================================
+// EXERCISE SELECTION & INPUT
+// ========================================
+
 async function selectExercise(exercise, date) {
     selectedExercise = exercise;
     const key = `${exercise}_${date}`;
-    const data = getWorkoutData(key) || { weights: '', reps: '' };
+    const existingData = getWorkoutData(key) || { weights: '', reps: '' };
     
-    const weightsInput = prompt(`Enter weights for ${exercise}\n(comma-separated, e.g., 135,150,165,180):`, data.weights || '');
-    if (weightsInput === null) return;
+    // Check if already logged (optional warning)
+    if (isWorkoutAlreadyLogged(exercise, date)) {
+        const overwrite = confirm(`⚠️ You already logged ${exercise} on ${date}.\n\nDo you want to update it?`);
+        if (!overwrite) return;
+    }
     
-    const repsInput = prompt(`Enter reps for ${exercise}\n(comma-separated, e.g., 12,10,8,6):`, data.reps || '');
-    if (repsInput === null) return;
+    let weightsInput = null;
+    let repsInput = null;
+    let isValid = false;
+    
+    // Validation loop - keep asking until valid input or user cancels
+    while (!isValid) {
+        weightsInput = prompt(
+            `Enter weights for ${exercise}\n` +
+            `(comma-separated numbers, e.g., 135,150,165,180):`, 
+            existingData.weights || ''
+        );
+        
+        if (weightsInput === null) return; // User cancelled
+        
+        repsInput = prompt(
+            `Enter reps for ${exercise}\n` +
+            `(comma-separated numbers, e.g., 12,10,8,6):`, 
+            existingData.reps || ''
+        );
+        
+        if (repsInput === null) return; // User cancelled
+        
+        // Validate input
+        const validation = validateWorkoutInput(weightsInput, repsInput);
+        
+        if (!validation.valid) {
+            // Show errors and ask if they want to try again
+            const tryAgain = confirm(
+                formatValidationErrors(validation.errors) + 
+                "\n\nWould you like to try again?"
+            );
+            if (!tryAgain) return; // User gave up
+        } else {
+            // Valid! Use cleaned data
+            isValid = true;
+            weightsInput = validation.cleanedWeights;
+            repsInput = validation.cleanedReps;
+        }
+    }
     
     // Save locally
     const workoutData = JSON.parse(localStorage.getItem('workoutData') || '{}');
@@ -344,12 +481,17 @@ async function selectExercise(exercise, date) {
     localStorage.setItem('workoutData', JSON.stringify(workoutData));
     
     // Save to cloud
-    await saveWorkout({
+    const saveResult = await saveWorkout({
         exercise: exercise,
         date: date,
         weights: weightsInput,
         reps: repsInput
     });
+    
+    // Show success or error message
+    if (saveResult && saveResult.error) {
+        alert(`⚠️ Saved locally but cloud sync failed:\n${saveResult.error.message}\n\nWill sync when connection is restored.`);
+    }
     
     renderApp();
 }
