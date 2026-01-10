@@ -32,15 +32,37 @@ async function handleSignup() {
         return;
     }
 
-    const { data, error } = await signUp(email, password);
+    // Get button and show loading state
+    const signupButton = document.querySelector('#signup-screen button[onclick="handleSignup()"]');
+    const originalText = signupButton.textContent;
     
-    if (error) {
-        alert('Signup failed: ' + error.message);
-        return;
-    }
+    signupButton.disabled = true;
+    signupButton.classList.add('loading');
+    signupButton.textContent = 'Creating account';
 
-    alert('Signup successful! You can now login.');
-    showLogin();
+    try {
+        const { data, error } = await signUp(email, password);
+        
+        if (error) {
+            throw error;
+        }
+
+        // Success
+        signupButton.textContent = '✓ Account created!';
+        signupButton.classList.remove('loading');
+        
+        setTimeout(() => {
+            alert('Signup successful! You can now login.');
+            showLogin();
+        }, 500);
+        
+    } catch (error) {
+        // Reset button on error
+        signupButton.disabled = false;
+        signupButton.classList.remove('loading');
+        signupButton.textContent = originalText;
+        alert('Signup failed: ' + error.message);
+    }
 }
 
 async function handleLogin() {
@@ -52,22 +74,51 @@ async function handleLogin() {
         return;
     }
 
-    const { data, error} = await signIn(email, password);
+    // Get button and show loading state
+    const loginButton = document.querySelector('#login-screen button[onclick="handleLogin()"]');
+    const originalText = loginButton.textContent;
     
-    if (error) {
-        alert('Login failed: ' + error.message);
-        return;
-    }
+    loginButton.disabled = true;
+    loginButton.classList.add('loading');
+    loginButton.textContent = 'Logging in';
+    
+    try {
+        const { data, error} = await signIn(email, password);
+        
+        if (error) {
+            throw error;
+        }
 
-    // Hide auth, show app
-    document.getElementById('auth-container').style.display = 'none';
-    document.getElementById('app-container').style.display = 'block';
-    
-    // Load user data from cloud
-    await loadUserData();
-    
-    // Initialize the workout tracker
-    initApp();
+        // Success - show brief success message
+        loginButton.textContent = '✓ Success!';
+        loginButton.classList.remove('loading');
+        
+        // Hide auth, show app
+        document.getElementById('auth-container').style.display = 'none';
+        document.getElementById('app-container').style.display = 'block';
+        
+        // Show loading screen while loading data
+        document.getElementById('app').innerHTML = `
+            <div class="loading-screen">
+                <div class="spinner"></div>
+                <h2>Loading Your Workouts</h2>
+                <p>Syncing data from the cloud...</p>
+            </div>
+        `;
+        
+        // Load user data from cloud
+        await loadUserData();
+        
+        // Initialize the workout tracker
+        initApp();
+        
+    } catch (error) {
+        // Reset button on error
+        loginButton.disabled = false;
+        loginButton.classList.remove('loading');
+        loginButton.textContent = originalText;
+        alert('Login failed: ' + error.message);
+    }
 }
 
 async function handleLogout() {
@@ -111,12 +162,36 @@ async function loadUserData() {
 
 // Check auth status on page load
 window.addEventListener('DOMContentLoaded', async () => {
+    // Show loading screen initially
+    const appContainer = document.getElementById('app-container');
+    if (appContainer) {
+        appContainer.innerHTML = `
+            <div id="app">
+                <div class="loading-screen">
+                    <div class="spinner"></div>
+                    <h2>Loading Workout Tracker</h2>
+                    <p>Checking your session...</p>
+                </div>
+            </div>
+        `;
+    }
+    
     const user = await getCurrentUser();
     
     if (user) {
         // User is logged in
         document.getElementById('auth-container').style.display = 'none';
         document.getElementById('app-container').style.display = 'block';
+        
+        // Update loading message
+        document.getElementById('app').innerHTML = `
+            <div class="loading-screen">
+                <div class="spinner"></div>
+                <h2>Loading Your Workouts</h2>
+                <p>Syncing data from the cloud...</p>
+            </div>
+        `;
+        
         await loadUserData();
         initApp();
     } else {
@@ -480,6 +555,26 @@ async function selectExercise(exercise, date) {
     };
     localStorage.setItem('workoutData', JSON.stringify(workoutData));
     
+    // Find the exercise card and show loading state
+    const cards = document.querySelectorAll('.exercise-card');
+    let exerciseCard = null;
+    cards.forEach(card => {
+        if (card.textContent.includes(exercise)) {
+            exerciseCard = card;
+        }
+    });
+    
+    if (exerciseCard) {
+        exerciseCard.classList.add('saving');
+        exerciseCard.innerHTML = `
+            <div class="exercise-name">${exercise}</div>
+            <div class="exercise-data">
+                <div class="spinner-small"></div>
+                <span class="loading-text">Saving</span>
+            </div>
+        `;
+    }
+    
     // Save to cloud
     const saveResult = await saveWorkout({
         exercise: exercise,
@@ -490,7 +585,23 @@ async function selectExercise(exercise, date) {
     
     // Show success or error message
     if (saveResult && saveResult.error) {
+        if (exerciseCard) {
+            exerciseCard.classList.remove('saving');
+            exerciseCard.classList.add('save-error');
+        }
         alert(`⚠️ Saved locally but cloud sync failed:\n${saveResult.error.message}\n\nWill sync when connection is restored.`);
+    } else {
+        // Success! Show brief success animation
+        if (exerciseCard) {
+            exerciseCard.classList.remove('saving');
+            exerciseCard.classList.add('save-success');
+        }
+        
+        // Wait a moment to show success, then refresh
+        setTimeout(() => {
+            renderApp();
+        }, 600);
+        return; // Don't call renderApp() twice
     }
     
     renderApp();
@@ -498,10 +609,41 @@ async function selectExercise(exercise, date) {
 
 // Helper functions
 function getDateForWeekAndDay(week, day) {
+    // Week 1: Thu Jan 1 - Sat Jan 3 (partial week)
+    // Week 2+: Start on Sundays
+    
     const date = new Date(programStart);
-    date.setDate(date.getDate() + (week - 1) * 7 + day);
-    return date;
+    
+    if (week === 1) {
+        // Week 1 is partial: Thu(4), Fri(5), Sat(6)
+        // Jan 1 is Thursday (day 4)
+        // day parameter: 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+        if (day === 4) {
+            // Thursday = Jan 1
+            return date;
+        } else if (day === 5) {
+            // Friday = Jan 2
+            date.setDate(date.getDate() + 1);
+            return date;
+        } else if (day === 6) {
+            // Saturday = Jan 3
+            date.setDate(date.getDate() + 2);
+            return date;
+        } else {
+            // Sun, Mon, Tue, Wed don't exist in Week 1
+            // Default to first day of Week 1 (Jan 1)
+            return date;
+        }
+    } else {
+        // Week 2+: Start on Sunday
+        // Week 2 starts on Sunday Jan 4
+        const daysUntilFirstSunday = 3; // Jan 1 (Thu) + 3 days = Jan 4 (Sun)
+        const daysIntoProgram = daysUntilFirstSunday + (week - 2) * 7 + day;
+        date.setDate(date.getDate() + daysIntoProgram);
+        return date;
+    }
 }
+
 
 function formatDate(date) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
