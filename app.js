@@ -162,20 +162,6 @@ async function loadUserData() {
 
 // Check auth status on page load
 window.addEventListener('DOMContentLoaded', async () => {
-    // Show loading screen initially
-    const appContainer = document.getElementById('app-container');
-    if (appContainer) {
-        appContainer.innerHTML = `
-            <div id="app">
-                <div class="loading-screen">
-                    <div class="spinner"></div>
-                    <h2>Loading Workout Tracker</h2>
-                    <p>Checking your session...</p>
-                </div>
-            </div>
-        `;
-    }
-    
     const user = await getCurrentUser();
     
     if (user) {
@@ -183,7 +169,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('auth-container').style.display = 'none';
         document.getElementById('app-container').style.display = 'block';
         
-        // Update loading message
+        // Show loading screen in the app div only (not replacing the whole container)
         document.getElementById('app').innerHTML = `
             <div class="loading-screen">
                 <div class="spinner"></div>
