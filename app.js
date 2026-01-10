@@ -321,19 +321,59 @@ function renderExerciseCard(exercise, date) {
     const data = getWorkoutData(key);
     const hasData = data && (data.weights || data.reps);
     
-    return `
-        <div class="exercise-card ${hasData ? 'completed' : ''}" onclick="selectExercise('${exercise}', '${date}')">
-            <div class="exercise-name">${exercise}</div>
-            ${hasData ? 
-                `<div class="exercise-data">
+    // Check if this card is in edit mode
+    const isEditing = window.editingExercise === key;
+    
+    if (isEditing) {
+        // Show inline input fields
+        return `
+            <div class="exercise-card editing" data-key="${key}">
+                <div class="exercise-name">${exercise}</div>
+                <div class="inline-inputs">
+                    <label>Weights (comma-separated):</label>
+                    <input 
+                        type="text" 
+                        id="weights-${key}" 
+                        class="inline-input"
+                        placeholder="135,150,165,180"
+                        value="${data?.weights || ''}"
+                    >
+                    <label>Reps (comma-separated):</label>
+                    <input 
+                        type="text" 
+                        id="reps-${key}" 
+                        class="inline-input"
+                        placeholder="12,10,8,6"
+                        value="${data?.reps || ''}"
+                    >
+                    <div class="inline-buttons">
+                        <button class="btn-save" onclick="saveInlineWorkout('${exercise}', '${date}')">Save</button>
+                        <button class="btn-cancel" onclick="cancelInlineEdit()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    } else if (hasData) {
+        // Show saved data with edit button
+        return `
+            <div class="exercise-card completed" onclick="editExercise('${exercise}', '${date}')">
+                <div class="exercise-name">${exercise}</div>
+                <div class="exercise-data">
                     <strong>Weights:</strong> ${data.weights || 'N/A'}<br>
                     <strong>Reps:</strong> ${data.reps || 'N/A'}
-                </div>` 
-                : 
-                '<div class="exercise-data">Tap to log</div>'
-            }
-        </div>
-    `;
+                </div>
+                <div class="edit-hint">Click to edit</div>
+            </div>
+        `;
+    } else {
+        // Show "Tap to log"
+        return `
+            <div class="exercise-card" onclick="editExercise('${exercise}', '${date}')">
+                <div class="exercise-name">${exercise}</div>
+                <div class="exercise-data">Tap to log</div>
+            </div>
+        `;
+    }
 }
 
 function renderProgressMode() {
@@ -479,7 +519,115 @@ function isWorkoutAlreadyLogged(exercise, date) {
 }
 
 // ========================================
-// EXERCISE SELECTION & INPUT
+// INLINE EXERCISE EDITING
+// ========================================
+
+function editExercise(exercise, date) {
+    const key = `${exercise}_${date}`;
+    
+    // Check if already logged
+    if (isWorkoutAlreadyLogged(exercise, date)) {
+        const overwrite = confirm(`⚠️ You already logged ${exercise} on ${date}.\n\nDo you want to update it?`);
+        if (!overwrite) return;
+    }
+    
+    // Set editing mode
+    window.editingExercise = key;
+    
+    // Re-render to show input fields
+    renderApp();
+    
+    // Focus on weights input
+    setTimeout(() => {
+        const weightsInput = document.getElementById(`weights-${key}`);
+        if (weightsInput) {
+            weightsInput.focus();
+        }
+    }, 100);
+}
+
+function cancelInlineEdit() {
+    window.editingExercise = null;
+    renderApp();
+}
+
+async function saveInlineWorkout(exercise, date) {
+    const key = `${exercise}_${date}`;
+    
+    // Get input values
+    const weightsInput = document.getElementById(`weights-${key}`);
+    const repsInput = document.getElementById(`reps-${key}`);
+    
+    if (!weightsInput || !repsInput) {
+        alert('Error: Could not find input fields');
+        return;
+    }
+    
+    const weights = weightsInput.value.trim();
+    const reps = repsInput.value.trim();
+    
+    // Validate input
+    const validation = validateWorkoutInput(weights, reps);
+    
+    if (!validation.valid) {
+        alert(formatValidationErrors(validation.errors));
+        return;
+    }
+    
+    // Use cleaned data
+    const cleanedWeights = validation.cleanedWeights;
+    const cleanedReps = validation.cleanedReps;
+    
+    // Find the exercise card and show loading state
+    const card = document.querySelector(`[data-key="${key}"]`);
+    if (card) {
+        card.classList.add('saving');
+        card.innerHTML = `
+            <div class="exercise-name">${exercise}</div>
+            <div class="exercise-data">
+                <div class="spinner-small"></div>
+                <span class="loading-text">Saving</span>
+            </div>
+        `;
+    }
+    
+    // Save locally
+    const workoutData = JSON.parse(localStorage.getItem('workoutData') || '{}');
+    workoutData[key] = {
+        weights: cleanedWeights,
+        reps: cleanedReps
+    };
+    localStorage.setItem('workoutData', JSON.stringify(workoutData));
+    
+    // Save to cloud
+    const saveResult = await saveWorkout({
+        exercise: exercise,
+        date: date,
+        weights: cleanedWeights,
+        reps: cleanedReps
+    });
+    
+    // Clear editing mode
+    window.editingExercise = null;
+    
+    // Show success or error
+    if (saveResult && saveResult.error) {
+        alert(`⚠️ Saved locally but cloud sync failed:\n${saveResult.error.message}\n\nWill sync when connection is restored.`);
+    }
+    
+    // Success animation then re-render
+    if (card) {
+        card.classList.remove('saving');
+        card.classList.add('save-success');
+    }
+    
+    setTimeout(() => {
+        renderApp();
+    }, 600);
+}
+
+// ========================================
+// EXERCISE SELECTION & INPUT (OLD - Keep for compatibility)
 // ========================================
 
 async function selectExercise(exercise, date) {

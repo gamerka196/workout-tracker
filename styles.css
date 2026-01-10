@@ -278,6 +278,18 @@ header h1 {
     border-color: #48bb78;
 }
 
+.exercise-card.editing {
+    background: #fff8e1;
+    border-color: #ffa726;
+    cursor: default;
+    box-shadow: 0 4px 16px rgba(255, 167, 38, 0.3);
+}
+
+.exercise-card.editing:hover {
+    transform: none;
+    border-color: #ffa726;
+}
+
 .exercise-name {
     font-weight: 600;
     color: #2d3748;
@@ -291,6 +303,97 @@ header h1 {
 
 .completed .exercise-data {
     color: #38a169;
+}
+
+.edit-hint {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    color: #00acc1;
+    font-style: italic;
+}
+
+/* Inline editing styles */
+.inline-inputs {
+    margin-top: 12px;
+}
+
+.inline-inputs label {
+    display: block;
+    font-size: 0.85rem;
+    color: #4a5568;
+    margin-bottom: 6px;
+    margin-top: 12px;
+    font-weight: 500;
+}
+
+.inline-inputs label:first-child {
+    margin-top: 0;
+}
+
+.inline-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #cbd5e0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.inline-input:focus {
+    outline: none;
+    border-color: #4A90E2;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+.inline-input::placeholder {
+    color: #a0aec0;
+}
+
+.inline-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.btn-save,
+.btn-cancel {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-save {
+    background: #48bb78;
+    color: white;
+}
+
+.btn-save:hover {
+    background: #38a169;
+    transform: translateY(-1px);
+}
+
+.btn-save:active {
+    transform: translateY(0);
+}
+
+.btn-cancel {
+    background: #e2e8f0;
+    color: #4a5568;
+}
+
+.btn-cancel:hover {
+    background: #cbd5e0;
+}
+
+.btn-cancel:active {
+    transform: scale(0.98);
 }
 
 .peak-stats {
